@@ -1,0 +1,9 @@
+{
+  "name": "GlobeTime - World Clock",
+  "description": "Live global time zone dashboard. 12 cities, day/night indicators, search, bilingual EN/ID.",
+  "date": "2026-06-05",
+  "icon": "globe",
+  "type": "web",
+  "tech": "vanilla js",
+  "tags": ["biasa", "productivity", "travel", "time"]
+}

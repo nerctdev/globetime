@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>GlobeTime — World Clock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* ---- RESET ---- */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+/* ---- VARIABLES ---- */
+:root{
+  --bg:#0B0F17;
+  --card-bg:#131A26;
+  --card-border:#1E2A3D;
+  --gold:#D4A574;
+  --gold-dim:rgba(212,165,116,0.12);
+  --cream:#F5F0E8;
+  --cream-dim:rgba(245,240,232,0.4);
+  --text:#F5F0E8;
+  --text-dim:rgba(245,240,232,0.35);
+  --radius:14px;
+  --font-serif:'DM Serif Display',serif;
+  --font-mono:'DM Mono',monospace;
+  --font-sans:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  --space-sm:8px;
+  --space-md:16px;
+  --space-lg:24px;
+  --space-xl:32px;
+  --max-w:1200px;
+}
+
+html{font-size:100%;-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font-sans);
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.5;
+  min-height:100vh;
+  padding:var(--space-md) var(--space-sm);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---- CONTAINER ---- */
+.container{max-width:var(--max-w);margin:0 auto}
+
+/* ---- HEADER ---- */
+.app-header{text-align:center;margin-bottom:var(--space-xl)}
+.brand-icon{font-size:clamp(1.4rem,4vw,2.2rem);display:block;margin-bottom:var(--space-sm)}
+.brand-title{
+  font-family:var(--font-serif);
+  font-size:clamp(1.8rem,6vw,3.2rem);
+  font-weight:400;
+  color:var(--cream);
+  letter-spacing:-0.02em;
+  line-height:1.1;
+}
+.brand-sub{
+  font-family:var(--font-serif);
+  font-style:italic;
+  font-size:clamp(0.85rem,2.5vw,1.1rem);
+  color:var(--cream-dim);
+  margin-top:var(--space-sm);
+}
+
+/* ---- TOOLBAR ---- */
+.toolbar{
+  display:flex;
+  gap:var(--space-md);
+  align-items:center;
+  justify-content:center;
+  margin-top:var(--space-lg);
+  flex-wrap:wrap;
+}
+.search-wrapper{flex:1;max-width:360px;min-width:180px;position:relative}
+.search-input{
+  width:100%;
+  padding:12px 16px;
+  border:1px solid var(--card-border);
+  border-radius:var(--radius);
+  background:var(--card-bg);
+  color:var(--text);
+  font-family:var(--font-mono);
+  font-size:0.85rem;
+  font-weight:300;
+  outline:none;
+  -webkit-appearance:none;
+  transition:border-color 0.2s,box-shadow 0.2s;
+}
+.search-input::placeholder{color:var(--text-dim)}
+.search-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-dim)}
+
+.lang-toggle{
+  padding:10px 20px;
+  border:1px solid var(--gold);
+  border-radius:var(--radius);
+  background:transparent;
+  color:var(--gold);
+  font-family:var(--font-mono);
+  font-size:0.8rem;
+  font-weight:500;
+  cursor:pointer;
+  transition:background 0.2s,color 0.2s;
+  white-space:nowrap;
+  min-height:44px;
+  min-width:44px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+.lang-toggle:hover,.lang-toggle:focus-visible{background:var(--gold);color:var(--bg)}
+.lang-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* ---- GRID ---- */
+.clock-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:clamp(10px,2vw,var(--space-md));
+}
+
+/* ---- CITY CARD ---- */
+.city-card{
+  background:var(--card-bg);
+  border:1px solid var(--card-border);
+  border-radius:var(--radius);
+  padding:clamp(12px,2.5vw,20px);
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  min-height:140px;
+  transition:transform 0.25s ease,box-shadow 0.25s ease,opacity 0.3s;
+}
+.city-card:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,0.4)}
+.city-card.hidden{display:none}
+
+.city-card[data-day="1"]{border-color:rgba(212,165,116,0.2)}
+
+.card-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:8px;
+}
+.city-name{
+  font-family:var(--font-serif);
+  font-size:clamp(0.9rem,2.8vw,1.25rem);
+  color:var(--cream);
+  line-height:1.2;
+}
+.city-country{
+  font-size:clamp(0.6rem,1.6vw,0.72rem);
+  color:var(--text-dim);
+  text-transform:uppercase;
+  letter-spacing:0.06em;
+  margin-top:-1px;
+}
+.day-icon{
+  font-size:clamp(1rem,3vw,1.4rem);
+  line-height:1;
+  flex-shrink:0;
+  margin-top:2px;
+}
+
+/* ---- CLOCK DISPLAY ---- */
+.clock-wrap{
+  font-family:var(--font-mono);
+  font-size:clamp(1.3rem,5vw,2.2rem);
+  font-weight:500;
+  color:var(--cream);
+  letter-spacing:0.04em;
+  line-height:1;
+  text-align:center;
+  padding:clamp(6px,1.5vw,12px) 0;
+  margin:auto 0;
+  font-variant-numeric:tabular-nums;
+}
+
+/* ---- CARD FOOTER ---- */
+.card-foot{
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 8px;
+  font-family:var(--font-mono);
+  font-size:clamp(0.55rem,1.5vw,0.7rem);
+  font-weight:300;
+  color:var(--text-dim);
+  align-items:center;
+  justify-content:center;
+}
+.card-foot span{white-space:nowrap}
+.card-foot .dot{color:rgba(212,165,116,0.25)}
+.day-lbl{transition:color 0.2s}
+.city-card[data-day="1"] .day-lbl{color:var(--gold)}
+.city-card[data-day="0"] .day-lbl{color:var(--cream-dim)}
+
+/* ---- EMPTY STATE ---- */
+.empty-state{
+  display:none;
+  text-align:center;
+  padding:var(--space-xl);
+  color:var(--text-dim);
+  font-family:var(--font-serif);
+  font-style:italic;
+  font-size:1.05rem;
+  grid-column:1/-1;
+}
+.empty-state.show{display:block}
+
+/* ---- FOOTER ---- */
+.app-foot{
+  text-align:center;
+  margin-top:var(--space-xl);
+  padding:var(--space-lg) 0;
+  font-size:0.7rem;
+  color:var(--text-dim);
+  border-top:1px solid var(--card-border);
+  font-family:var(--font-mono);
+  font-weight:300;
+}
+
+/* ---- RESPONSIVE: TABLET 768+ ---- */
+@media(min-width:768px){
+  body{padding:var(--space-lg) var(--space-md)}
+  .clock-grid{grid-template-columns:repeat(3,1fr);gap:var(--space-md)}
+  .city-card{min-height:160px;padding:20px}
+}
+
+/* ---- RESPONSIVE: DESKTOP 1024+ ---- */
+@media(min-width:1024px){
+  body{padding:var(--space-xl)}
+  .clock-grid{grid-template-columns:repeat(4,1fr);gap:var(--space-lg)}
+  .city-card{padding:24px}
+}
+
+/* ---- REDUCED MOTION ---- */
+@media(prefers-reduced-motion:reduce){
+  .city-card,.city-card:hover{transition:none;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="app-header">
+    <span class="brand-icon">🌐</span>
+    <h1 class="brand-title" data-lk="title">GlobeTime</h1>
+    <p class="brand-sub" data-lk="sub">World Clock</p>
+
+    <div class="toolbar">
+      <div class="search-wrapper">
+        <input type="search" id="search" class="search-input"
+               data-lk-pl="search" placeholder="Search cities…"
+               aria-label="Search cities" autocomplete="off" spellcheck="false">
+      </div>
+      <button id="langToggle" class="lang-toggle" data-lk="toggle">Bahasa</button>
+    </div>
+  </header>
+
+  <div id="clockGrid" class="clock-grid"></div>
+
+  <p id="emptyState" class="empty-state" data-lk="empty">No cities match your search</p>
+
+  <footer class="app-foot">
+    <p data-lk="footer">Times update every second &middot; Static UTC offsets</p>
+  </footer>
+
+</div>
+
+<script>
+// ═══ DATA ═════════════════════════════════════════════════════════════════
+const cities = [
+  {id:'ny',   name:'New York',        country:'United States',         off:-5  },
+  {id:'lnd',  name:'London',          country:'United Kingdom',        off:0   },
+  {id:'par',  name:'Paris',           country:'France',                off:1   },
+  {id:'brl',  name:'Berlin',          country:'Germany',               off:1   },
+  {id:'dxb',  name:'Dubai',           country:'United Arab Emirates',  off:4   },
+  {id:'bom',  name:'Mumbai',          country:'India',                 off:5.5 },
+  {id:'sgn',  name:'Singapore',       country:'Singapore',             off:8   },
+  {id:'tky',  name:'Tokyo',           country:'Japan',                 off:9   },
+  {id:'syd',  name:'Sydney',          country:'Australia',             off:10  },
+  {id:'sao',  name:'Sao Paulo',       country:'Brazil',                off:-3  },
+  {id:'mex',  name:'Mexico City',     country:'Mexico',                off:-6  },
+  {id:'lax',  name:'Los Angeles',     country:'United States',         off:-8  },
+];
+
+// ═══ TRANSLATIONS ═════════════════════════════════════════════════════════
+const LK = {
+  en: {
+    title:'GlobeTime',          sub:'World Clock',
+    search:'Search cities…',    toggle:'Bahasa',
+    empty:'No cities match your search',
+    footer:'Times update every second · Static UTC offsets',
+    day:'Day', night:'Night',
+  },
+  id: {
+    title:'Waktu Global',       sub:'Jam Dunia',
+    search:'Cari kota…',        toggle:'English',
+    empty:'Tidak ada kota yang cocok',
+    footer:'Waktu diperbarui setiap detik · Offset UTC statis',
+    day:'Siang', night:'Malam',
+  }
+};
+
+// ═══ BUILD CARDS ═════════════════════════════════════════════════════════
+const grid = document.getElementById('clockGrid');
+const months = ['Jan','Feb','Mar','Apr','May','Jun',
+                'Jul','Aug','Sep','Oct','Nov','Dec'];
+
+cities.forEach(c => {
+  const el = document.createElement('div');
+  el.className = 'city-card';
+  el.id = 'c-'+c.id;
+  el.dataset.day = '0';
+  el.innerHTML =
+    '<div class="card-top">'+
+      '<div><div class="city-name">'+c.name+'</div>'+
+      '<div class="city-country">'+c.country+'</div></div>'+
+      '<span class="day-icon" data-r="icon">☀️</span>'+
+    '</div>'+
+    '<div class="clock-wrap"><span class="clock-digits" data-r="digits">00:00:00</span></div>'+
+    '<div class="card-foot">'+
+      '<span data-r="ampm">AM</span><span class="dot">·</span>'+
+      '<span data-r="utc">—</span><span class="dot">·</span>'+
+      '<span data-r="date">—</span><span class="dot">·</span>'+
+      '<span class="day-lbl" data-r="dlabel">Day</span>'+
+    '</div>';
+  c.el = el;
+  grid.appendChild(el);
+});
+
+// ═══ HELPERS ═════════════════════════════════════════════════════════════
+function fmtUTC(off){
+  const a = Math.abs(off);
+  const h = Math.floor(a);
+  const m = Math.round((a-h)*60);
+  const s = off >= 0 ? '+' : '-';
+  return m === 0 ? 'UTC'+s+h : 'UTC'+s+h+':'+String(m).padStart(2,'0');
+}
+
+// ═══ CORE: UPDATE CLOCKS (< 40 lines) ═══════════════════════════════════
+let prevDay = new Set();
+
+function updateClocks(){
+  const now = new Date();
+  const utc = now.getTime() + now.getTimezoneOffset()*60000;
+  const daySet = new Set();
+
+  cities.forEach(c => {
+    const t = new Date(utc + c.off*3600000);
+    const h = t.getHours(), m = t.getMinutes(), s = t.getSeconds();
+    const isDay = h >= 6 && h < 18;
+    if (isDay) daySet.add(c.id);
+
+    c.el.querySelector('[data-r="digits"]').textContent =
+      String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+    c.el.querySelector('[data-r="ampm"]').textContent = h >= 12 ? 'PM' : 'AM';
+    c.el.querySelector('[data-r="utc"]').textContent = fmtUTC(c.off);
+    c.el.querySelector('[data-r="date"]').textContent =
+      months[t.getMonth()]+' '+t.getDate()+', '+t.getFullYear();
+    c.el.querySelector('[data-r="icon"]').textContent = isDay ? '☀️' : '🌙';
+    c.el.dataset.day = isDay ? '1' : '0';
+  });
+
+  if (!eq(daySet, prevDay)) { sortGrid(); prevDay = daySet; }
+  tickLang();
+}
+
+function eq(a, b){ return a.size===b.size && [...a].every(x=>b.has(x)) }
+
+function sortGrid(){
+  const cards = Array.from(grid.children);
+  cards.sort((a,b)=>{
+    const aD = a.dataset.day==='1', bD = b.dataset.day==='1';
+    if (aD && !bD) return -1;
+    if (!aD && bD) return 1;
+    const ai = cities.findIndex(c => 'c-'+c.id === a.id);
+    const bi = cities.findIndex(c => 'c-'+c.id === b.id);
+    return ai - bi;
+  });
+  cards.forEach((c,i) => c.style.order = i);
+}
+// ═══ END CORE ════════════════════════════════════════════════════════════
+
+// ═══ SEARCH FILTER ══════════════════════════════════════════════════════
+document.getElementById('search').addEventListener('input', function(){
+  const q = this.value.toLowerCase().trim();
+  const empty = document.getElementById('emptyState');
+  let vis = 0;
+  cities.forEach(c => {
+    const ok = !q || c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q);
+    c.el.classList.toggle('hidden', !ok);
+    if (ok) vis++;
+  });
+  empty.classList.toggle('show', vis === 0);
+});
+
+// ═══ LANGUAGE ═══════════════════════════════════════════════════════════
+let lang = 'en';
+
+function applyLang(){
+  const t = LK[lang];
+  document.querySelector('[data-lk="title"]').textContent = t.title;
+  document.querySelector('[data-lk="sub"]').textContent = t.sub;
+  document.getElementById('search').placeholder = t.search;
+  document.querySelector('[data-lk="empty"]').textContent = t.empty;
+  document.querySelector('[data-lk="footer"]').textContent = t.footer;
+}
+
+function tickLang(){
+  // update day/night labels per current language each tick
+  const t = LK[lang];
+  cities.forEach(c => {
+    c.el.querySelector('[data-r="dlabel"]').textContent =
+      c.el.dataset.day === '1' ? t.day : t.night;
+  });
+}
+
+document.getElementById('langToggle').addEventListener('click', () => {
+  lang = lang === 'en' ? 'id' : 'en';
+  applyLang();
+  tickLang();
+});
+
+// ═══ INIT ═══════════════════════════════════════════════════════════════
+updateClocks();
+setInterval(updateClocks, 1000);
+</script>
+</body>
+</html>
